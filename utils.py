@@ -635,6 +635,7 @@ def combination_pvalscore(pvaltest, pcal, ycal, alpha, scorename, class_size=Non
     # alpha : Float in (0,1)
     m, K = pvaltest.shape
     CPcomb = np.zeros((m, K))
+    
     if scorename == "ScEnv":
         for mm in range(m):
             Scal = Score_Env_cal(np.sort(pcal[: mm + 1], axis=0), ycal, class_size)
@@ -643,10 +644,12 @@ def combination_pvalscore(pvaltest, pcal, ycal, alpha, scorename, class_size=Non
             )
             CPcomb[mm, :] = conformal_set(Scal, ycal, Snew, alpha, cond=True)
         return CPcomb
+        
     for mm in range(m):
         Scal = Score_pvalue(pcal[: mm + 1], scorename)
         Snew = Score_pvalue(pvaltest[: mm + 1], scorename)
         CPcomb[mm, :] = conformal_set(Scal, ycal, Snew, alpha, cond=True)
+        
     return CPcomb
 
 
@@ -750,7 +753,7 @@ def gen_pvalues(m, n, N_try=1000):
 def prediction_np(X, model):
     Xaux = torch.FloatTensor(X)
     with torch.no_grad():
-        y = model.forward(Xaux)
+        y = torch.softmax(model.forward(Xaux), dim=-1)
     y = y.numpy()
     return y
 
